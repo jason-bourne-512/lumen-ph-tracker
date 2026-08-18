@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="description" content="Lumen — a private, offline vaginal pH and fertility tracker. Your data never leaves your device.">
+<meta name="theme-color" content="#D63384">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lumen">
+<title>Lumen — pH &amp; Fertility Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= ONBOARDING ================= -->
+  <div id="onboarding" class="hidden">
+    <div class="ob-logo">
+      <div class="glyph">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M12 3.2c3.4 3.1 5.6 5.8 5.6 8.7a5.6 5.6 0 1 1-11.2 0c0-2.9 2.2-5.6 5.6-8.7Z" fill="#fff" opacity=".95"/><path d="M9.4 12.6c0 1.6 1.2 2.8 2.6 2.8" stroke="#D63384" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <b>Lumen</b>
+    </div>
+
+    <!-- step 1: welcome -->
+    <section class="ob-step on" data-step="0">
+      <h2>Your cycle, read through chemistry.</h2>
+      <p class="lede">Vaginal pH is one of the most useful signals your body gives you — and one of the easiest to misread without context. Lumen scores every reading against the cycle day you took it on.</p>
+      <div class="ob-feature"><div class="ic">◉</div><div><b>Context-aware ranges</b><p>The same 5.4 means something different on day 3 than on day 24.</p></div></div>
+      <div class="ob-feature"><div class="ic">◈</div><div><b>Fertile window forecasting</b><p>Six-day window with day-by-day conception estimates from your own history.</p></div></div>
+      <div class="ob-feature"><div class="ic">⚿</div><div><b>Nothing leaves your device</b><p>No account, no server, no analytics. Everything is stored locally in your browser.</p></div></div>
+      <div class="ob-spacer"></div>
+      <button class="btn" data-ob-next>Get started</button>
+      <div class="ob-dots"><i class="on"></i><i></i><i></i><i></i></div>
+    </section>
+
+    <!-- step 2: last period -->
+    <section class="ob-step" data-step="1">
+      <h2>When did your last period start?</h2>
+      <p class="lede">The first day of bleeding is day 1 of your cycle. Everything else is calculated from here — you can correct it any time.</p>
+      <div class="field">
+        <label for="obPeriodDate">First day of last period</label>
+        <input type="date" id="obPeriodDate">
+        <div class="help" id="obPeriodHelp">Pick a date to continue.</div>
+      </div>
+      <div class="ob-spacer"></div>
+      <button class="btn" data-ob-next id="obStep1Next" disabled>Continue</button>
+      <button class="btn ghost" data-ob-back>Back</button>
+      <div class="ob-dots"><i></i><i class="on"></i><i></i><i></i></div>
+    </section>
+
+    <!-- step 3: cycle lengths -->
+    <section class="ob-step" data-step="2">
+      <h2>How long are your cycles?</h2>
+      <p class="lede">A best guess is fine. Once you've logged two or three periods, Lumen replaces these with your real averages automatically.</p>
+
+      <div class="field">
+        <label for="obCycleLen">Average cycle length</label>
+        <div class="stepper">
+          <button type="button" data-step-btn="cycleLen" data-delta="-1" aria-label="Decrease cycle length">−</button>
+          <div class="num"><span id="obCycleLen">28</span><small>DAYS</small></div>
+          <button type="button" data-step-btn="cycleLen" data-delta="1" aria-label="Increase cycle length">+</button>
+        </div>
+        <div class="help">First day of one period to the first day of the next. Typical adult cycles run 21–35 days.</div>
+      </div>
+
+      <div class="field">
+        <label for="obPeriodLen">Average period length</label>
+        <div class="stepper">
+          <button type="button" data-step-btn="periodLen" data-delta="-1" aria-label="Decrease period length">−</button>
+          <div class="num"><span id="obPeriodLen">5</span><small>DAYS</small></div>
+          <button type="button" data-step-btn="periodLen" data-delta="1" aria-label="Increase period length">+</button>
+        </div>
+      </div>
+
+      <div class="ob-spacer"></div>
+      <button class="btn" data-ob-next>Continue</button>
+      <button class="btn ghost" data-ob-back>Back</button>
+      <div class="ob-dots"><i></i><i></i><i class="on"></i><i></i></div>
+    </section>
+
+    <!-- step 4: goal + name -->
+    <section class="ob-step" data-step="3">
+      <h2>What are you tracking for?</h2>
+      <p class="lede">This changes what Lumen puts front and centre. You can switch later.</p>
+
+      <div class="field">
+        <label>Your goal</label>
+        <div class="seg" id="obGoal" role="group" aria-label="Tracking goal">
+          <button type="button" data-goal="conceive" aria-pressed="false">Conceiving</button>
+          <button type="button" data-goal="health" aria-pressed="true">Cycle health</button>
+          <button type="button" data-goal="avoid" aria-pressed="false">Avoiding</button>
+        </div>
+        <div class="help" id="obGoalHelp">Lumen is not a contraceptive method. If you're avoiding pregnancy, use it alongside a reliable method, not instead of one.</div>
+      </div>
+
+      <div class="field">
+        <label for="obName">Your name <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label>
+        <input type="text" id="obName" placeholder="What should we call you?" autocomplete="given-name" maxlength="24">
+      </div>
+
+      <div class="banner info" style="margin-top:6px">
+        <span class="ic">⚿</span>
+        <div>
+          <b>Before you start</b>
+          <p>Lumen is an educational wellness tool, not a medical device. It can't diagnose anything, and it isn't a form of birth control. Talk to a clinician about symptoms.</p>
+        </div>
+      </div>
+
+      <div class="ob-spacer"></div>
+      <button class="btn" id="obFinish">Start tracking</button>
+      <button class="btn ghost" data-ob-back>Back</button>
+      <div class="ob-dots"><i></i><i></i><i></i><i class="on"></i></div>
+    </section>
+  </div>
+
+  <!-- ================= MAIN ================= -->
+  <div class="viewport" id="viewport">
+
+    <!-- ---------- HOME ---------- -->
+    <section class="view active" id="v-home" role="tabpanel" aria-label="Home">
+      <div class="hdr">
+        <div>
+          <div class="eyebrow" id="homeDate">—</div>
+          <h2 id="homeGreeting">Hello</h2>
+        </div>
+        <button class="avatar" id="homeAvatar" aria-label="Open your profile">L</button>
+      </div>
+
+      <div id="homeAlert"></div>
+
+      <div class="hero" id="homeHero">
+        <div class="row">
+          <div class="ring">
+            <svg width="100" height="100" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,.24)" stroke-width="8" fill="none"/>
+              <circle cx="50" cy="50" r="42" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"
+                      stroke-dasharray="263.9" stroke-dashoffset="263.9" id="heroArc" style="transition:stroke-dashoffset .6s ease"/>
+            </svg>
+            <div class="mid"><b id="heroDay">–</b><span>Day</span></div>
+          </div>
+          <div>
+            <div class="pill" id="heroPill"><i></i> <span>—</span></div>
+            <h3 id="heroTitle">—</h3>
+            <p id="heroText">—</p>
+          </div>
+        </div>
+        <div class="foot">
+          <div><b id="heroStat1">—</b><span id="heroLabel1">—</span></div>
+          <div><b id="heroStat2">—</b><span id="heroLabel2">—</span></div>
+          <div><b id="heroStat3">—</b><span id="heroLabel3">—</span></div>
+        </div>
+      </div>
+
+      <div class="card" id="homePhCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
+          <b style="font-size:13px">Today's pH</b>
+          <span class="chip grey" id="homeChip"><i></i> Not logged</span>
+        </div>
+        <div id="homePhBody"></div>
+      </div>
+
+      <div class="qa">
+        <button id="qaLogPh">
+          <div class="ic" style="background:var(--rose-100);color:var(--rose-600)">+</div>
+          <b>Log pH</b><span>Today's reading</span>
+        </button>
+        <button id="qaPeriod">
+          <div class="ic" style="background:var(--lilac-soft);color:var(--lilac-deep)">◑</div>
+          <b id="qaPeriodLabel">Period started</b><span>Log bleeding</span>
+        </button>
+      </div>
+
+      <div class="sec-title">Today's log <button class="link" id="homeEditLog">Edit</button></div>
+      <div class="card tight" id="homeLogList"></div>
+
+      <div class="sec-title">Insight</div>
+      <div class="insight">
+        <div class="bulb" id="insightIcon">◈</div>
+        <div>
+          <b id="insightTitle">—</b>
+          <p id="insightBody">—</p>
+        </div>
+      </div>
+
+      <div id="homeTrendWrap">
+        <div class="sec-title">Recent pH <button class="link" id="homeSeeAll">See all</button></div>
+        <div class="card"><div class="chartwrap" id="miniChart"></div></div>
+      </div>
+      <div style="height:6px"></div>
+    </section>
+
+    <!-- ---------- pH ---------- -->
+    <section class="view" id="v-ph" role="tabpanel" aria-label="pH readings">
+      <div class="hdr">
+        <div>
+          <div class="eyebrow">Vaginal pH</div>
+          <h2>Readings</h2>
+          <p>Scored against your cycle phase, not a flat cut-off.</p>
+        </div>
+      </div>
+
+      <div id="phLatest"></div>
+
+      <div class="sec-title">Trend <span style="font-weight:600;color:var(--ink-3);font-size:11px" id="phTrendRange"></span></div>
+      <div class="card">
+        <div class="chartwrap" id="bigChart"></div>
+        <div class="chart-legend">
+          <div><i style="background:var(--rose-200)"></i>Period</div>
+          <div><i style="background:var(--mint-band);border:1px solid #7FCBB2"></i>Optimal 3.8–4.5</div>
+          <div><i style="background:var(--lilac-soft);border:1px solid #DCCBF4"></i>Fertile window</div>
+          <div><i style="background:var(--rose-600)"></i>Your reading</div>
+        </div>
+      </div>
+
+      <div class="sec-title">What the numbers mean</div>
+      <div class="card tight">
+        <div class="row-item"><div class="ic" style="background:var(--mint-soft);color:var(--mint)">✓</div>
+          <div class="txt"><b>3.8 – 4.5</b><span>Healthy acidic baseline · lactobacilli dominant</span></div></div>
+        <div class="row-item"><div class="ic" style="background:var(--lilac-soft);color:var(--lilac-deep)">≈</div>
+          <div class="txt"><b>Up to 6.5 mid-cycle</b><span>Ovulatory shift · expected in the fertile window</span></div></div>
+        <div class="row-item"><div class="ic" style="background:var(--rose-100);color:var(--rose-600)">◆</div>
+          <div class="txt"><b>Up to 6.5 during your period</b><span>Blood is near-neutral · expected on flow days</span></div></div>
+        <div class="row-item"><div class="ic" style="background:var(--amber-soft);color:var(--amber)">!</div>
+          <div class="txt"><b>Above 4.5 off-window</b><span>Sustained 3+ days · worth a clinician's review</span></div></div>
+      </div>
+
+      <div class="sec-title">History <button class="link" id="phLogNew">Log new</button></div>
+      <div class="card tight" id="phHistory"></div>
+
+      <button class="btn" id="phLogBtn">Log a reading</button>
+      <div style="height:8px"></div>
+    </section>
+
+    <!-- ---------- CALENDAR ---------- -->
+    <section class="view" id="v-cal" role="tabpanel" aria-label="Calendar">
+      <div class="hdr">
+        <div>
+          <div class="eyebrow" id="calEyebrow">Cycle</div>
+          <h2>Fertility calendar</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cal-head">
+          <b id="calTitle">—</b>
+          <div class="cal-nav">
+            <button id="calPrev" aria-label="Previous month">‹</button>
+            <button id="calToday" style="width:auto;padding:0 11px;font-size:11.5px;font-weight:650">Today</button>
+            <button id="calNext" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="grid" id="calGrid" role="grid"></div>
+        <div class="cal-legend">
+          <div><i style="background:var(--rose-500)"></i>Period</div>
+          <div><i style="background:repeating-linear-gradient(135deg,var(--rose-100),var(--rose-100) 3px,#fff 3px,#fff 6px);border:1px solid var(--rose-200)"></i>Predicted</div>
+          <div><i style="background:var(--lilac-soft)"></i>Fertile window</div>
+          <div><i style="background:var(--lilac)"></i>Ovulation</div>
+        </div>
+      </div>
+
+      <div class="card" id="dayCard"></div>
+
+      <div class="sec-title">Cycle history</div>
+      <div class="stats3" id="calStats"></div>
+      <div class="card tight" id="cycleHistory"></div>
+      <div style="height:8px"></div>
+    </section>
+
+    <!-- ---------- LEARN ---------- -->
+    <section class="view" id="v-learn" role="tabpanel" aria-label="Learn">
+      <div class="hdr">
+        <div>
+          <div class="eyebrow">Library</div>
+          <h2>Learn</h2>
+          <p>The reference material behind every number in this app.</p>
+        </div>
+      </div>
+
+      <div class="cats" id="learnCats">
+        <button class="on" data-cat="all">All</button>
+        <button data-cat="basics">pH basics</button>
+        <button data-cat="fertility">Fertility</button>
+        <button data-cat="symptoms">Symptoms</button>
+        <button data-cat="testing">Testing</button>
+      </div>
+
+      <div id="learnList">
+
+        <article class="acc open" data-cat="basics">
+          <button type="button" aria-expanded="true">
+            <span class="ic" style="background:var(--rose-100)">◉</span>
+            <span><b>What vaginal pH actually measures</b><small>3 min · pH basics</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <p>pH is a 0–14 scale of acidity. A healthy vagina in the reproductive years sits <strong>acidic, around 3.8–4.5</strong>. That acidity is produced by <em>Lactobacillus</em> bacteria, which convert glycogen in the vaginal lining into lactic acid.</p>
+            <p>The acid is protective: most bacteria that cause infections struggle to grow below pH 4.5. So pH isn't the health issue itself — it's a readable proxy for whether your protective bacteria still have the upper hand.</p>
+            <p>Because estrogen drives the glycogen supply, pH tracks life stage too: near-neutral before puberty, acidic through the reproductive years, and rising again after menopause.</p>
+          </div></div></div>
+        </article>
+
+        <article class="acc" data-cat="basics">
+          <button type="button" aria-expanded="false">
+            <span class="ic" style="background:var(--lilac-soft)">◑</span>
+            <span><b>How pH moves across your cycle</b><small>4 min · pH basics</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <table class="tbl">
+              <thead><tr><th>Phase</th><th>Typical pH</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Menstrual</strong></td><td>Higher — blood is close to neutral (≈7.4)</td></tr>
+                <tr><td><strong>Follicular</strong></td><td>Most acidic — often 3.8–4.5</td></tr>
+                <tr><td><strong>Fertile / ovulatory</strong></td><td>Rises — alkaline cervical mucus (≈7)</td></tr>
+                <tr><td><strong>Luteal</strong></td><td>Returns toward 4.0–4.5</td></tr>
+              </tbody>
+            </table>
+            <p>This is exactly why a single reading, read without a date next to it, is close to meaningless. Lumen always scores a reading against the day it was taken.</p>
+          </div></div></div>
+        </article>
+
+        <article class="acc" data-cat="fertility">
+          <button type="button" aria-expanded="false">
+            <span class="ic" style="background:var(--mint-soft)">◈</span>
+            <span><b>pH, cervical mucus and conception</b><small>4 min · Fertility</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <p>Sperm are fragile in acid. Semen itself is alkaline (roughly pH 7.2–8.0) and, near ovulation, cervical mucus turns clear, stretchy and alkaline — together they briefly neutralise the vaginal environment and open a survival corridor.</p>
+            <p>Sperm can survive up to about <strong>5 days</strong> in fertile-quality mucus, while an egg is viable for roughly <strong>12–24 hours</strong>. That asymmetry is why the fertile window runs from about five days <em>before</em> ovulation through ovulation day itself.</p>
+            <ul>
+              <li><strong>Watch mucus, not just dates.</strong> Egg-white consistency is one of the most reliable at-home fertility signs.</li>
+              <li><strong>Basal body temperature confirms, it doesn't predict.</strong> The rise comes <em>after</em> ovulation.</li>
+              <li><strong>Skip lubricants that aren't sperm-friendly</strong> when trying to conceive — many shift pH or impair motility.</li>
+            </ul>
+          </div></div></div>
+        </article>
+
+        <article class="acc" data-cat="fertility">
+          <button type="button" aria-expanded="false">
+            <span class="ic" style="background:var(--lilac-soft)">◐</span>
+            <span><b>How the fertile window is predicted</b><small>3 min · Fertility</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <p>Lumen estimates ovulation by counting <em>backwards</em> from your next expected period, not forwards from your last one. The luteal phase — ovulation to period — is the more consistent half of the cycle, typically around 14 days, while the follicular half is what stretches and shrinks.</p>
+            <p>So: <strong>predicted ovulation = next period − luteal length</strong>, and the fertile window is the five days before that plus ovulation day itself.</p>
+            <p>This is an estimate from historical averages, not a measurement. Ovulation moves around, sometimes by several days, especially after illness, travel, stress or disrupted sleep. Cycles that vary by 8+ days make any prediction much less reliable — Lumen will tell you when it sees that in your data.</p>
+            <p><strong>Never rely on a predicted window as contraception.</strong> Calendar-based methods have high real-world failure rates.</p>
+          </div></div></div>
+        </article>
+
+        <article class="acc" data-cat="symptoms">
+          <button type="button" aria-expanded="false">
+            <span class="ic" style="background:var(--amber-soft)">!</span>
+            <span><b>When elevated pH is worth a call</b><small>5 min · Symptoms</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <p>A pH above 4.5 <em>outside</em> your period and fertile window, especially for several days running, is a common early marker of bacterial vaginosis or trichomoniasis. Both are treatable, and both are worth treating — untreated BV is associated with higher risk of acquiring STIs and, in pregnancy, with preterm birth.</p>
+            <p><strong>Useful contrast:</strong> a yeast infection usually leaves pH normal (4.5 or below). So elevated pH plus thin grey discharge and a fishy odour points away from yeast — which is why over-the-counter antifungals so often fail to fix it.</p>
+            <p>Contact a clinician if you have:</p>
+            <ul>
+              <li>pH over 4.5 for 3+ days off-window, with unusual discharge or odour</li>
+              <li>Itching, burning, pain during sex, or pelvic pain</li>
+              <li>Unusual bleeding between periods</li>
+              <li>Any of the above during pregnancy — don't wait it out</li>
+            </ul>
+            <p style="color:var(--rose-700)"><strong>pH strips are a screening aid, not a diagnosis.</strong> Only a clinician can confirm what's causing a shift.</p>
+          </div></div></div>
+        </article>
+
+        <article class="acc" data-cat="testing">
+          <button type="button" aria-expanded="false">
+            <span class="ic" style="background:var(--rose-100)">◍</span>
+            <span><b>What can throw a reading off</b><small>3 min · Testing</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <ul>
+              <li><strong>Recent sex</strong> — semen is alkaline; wait at least 12 hours</li>
+              <li><strong>Menstrual blood</strong> — pulls readings up toward neutral</li>
+              <li><strong>Douching</strong> — strips protective lactobacilli; not recommended at all</li>
+              <li><strong>Lubricants, spermicides, vaginal medications</strong></li>
+              <li><strong>Recent antibiotics</strong> — can clear the good bacteria along with the bad</li>
+              <li><strong>Perimenopause and postpartum</strong> — lower estrogen raises baseline pH</li>
+            </ul>
+            <p>Lumen lets you tag any of these on a reading, and flags tagged readings in your trend so you don't mistake a one-off for a pattern.</p>
+          </div></div></div>
+        </article>
+
+        <article class="acc" data-cat="testing">
+          <button type="button" aria-expanded="false">
+            <span class="ic" style="background:var(--lilac-soft)">✎</span>
+            <span><b>How to take a clean reading</b><small>2 min · Testing</small></span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="body"><div><div class="body-in">
+            <ul>
+              <li>Test at roughly the same time each day — morning is easiest to keep consistent</li>
+              <li>Wash and dry your hands; don't touch the test pad</li>
+              <li>Hold the strip against the vaginal wall for about 5 seconds</li>
+              <li>Read against the chart within the time on the pack — the colour keeps drifting after that</li>
+              <li>Wait 12+ hours after sex, and skip flow days if you want a clean baseline</li>
+              <li>Log it right away; a reading without a timestamp loses most of its value</li>
+            </ul>
+          </div></div></div>
+        </article>
+
+      </div>
+
+      <p class="disclaimer">Educational content only. Reference ranges reflect standard clinical teaching for reproductive-age adults and may not apply to you. Always speak to a healthcare professional about symptoms.</p>
+      <div style="height:8px"></div>
+    </section>
+
+    <!-- ---------- PROFILE ---------- -->
+    <section class="view" id="v-profile" role="tabpanel" aria-label="Your profile">
+      <div class="prof-top">
+        <div class="av" id="profAv">L</div>
+        <b id="profName">You</b>
+        <span id="profGoal">—</span>
+      </div>
+
+      <div class="stats3" id="profStats"></div>
+
+      <div class="sec-title">Cycle settings <button class="link" id="profEdit">Edit</button></div>
+      <div class="card tight" id="profSettings"></div>
+
+      <div class="sec-title">Reminders</div>
+      <div class="card tight" id="profReminders"></div>
+
+      <div class="sec-title">Your data</div>
+      <div class="card tight">
+        <button class="row-item btn-row" id="dataExport">
+          <span class="ic" style="background:var(--mint-soft);color:var(--mint)">↧</span>
+          <span class="txt"><b>Export backup</b><span>Download everything as a JSON file</span></span>
+          <span class="caret">›</span>
+        </button>
+        <button class="row-item btn-row" id="dataImport">
+          <span class="ic" style="background:var(--lilac-soft);color:var(--lilac-deep)">↥</span>
+          <span class="txt"><b>Import backup</b><span>Restore from a previous export</span></span>
+          <span class="caret">›</span>
+        </button>
+        <button class="row-item btn-row" id="dataReport">
+          <span class="ic" style="background:var(--rose-100);color:var(--rose-600)">▤</span>
+          <span class="txt"><b>Clinician summary</b><span>A printable one-page overview</span></span>
+          <span class="caret">›</span>
+        </button>
+        <button class="row-item btn-row" id="dataWipe">
+          <span class="ic" style="background:var(--danger-soft);color:var(--danger)">✕</span>
+          <span class="txt"><b>Delete everything</b><span>Permanent, immediate, no undo</span></span>
+          <span class="caret">›</span>
+        </button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-hidden="true">
+
+      <div class="banner info" id="storageBanner" style="display:none">
+        <span class="ic">⚠</span>
+        <div><b>Storage unavailable</b><p>Your browser is blocking local storage, so nothing you log will be saved when you close this tab. Private browsing mode is the usual cause.</p></div>
+      </div>
+
+      <p class="disclaimer">
+        Lumen is a wellness and education app. It is not a medical device, not a diagnostic tool, and not a method of contraception.
+        Predictions are estimates from your own logged history. Always consult a qualified healthcare professional about symptoms,
+        fertility planning, or treatment.<br><br>
+        <span id="versionLine">v1.0.0 · all data stored on this device</span>
+      </p>
+      <div style="height:8px"></div>
+    </section>
+
+  </div><!-- /viewport -->
+
+  <!-- ================= TAB BAR ================= -->
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Main">
+    <button class="on" data-tab="home" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5Z"/><path d="M9.5 21.5V14h5v7.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button data-tab="ph" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4.5-5 3.5 3.2L15 9l6 6"/><path d="M3 21h18"/></svg>
+      <span>pH</span>
+    </button>
+    <button data-tab="cal" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg>
+      <span>Calendar</span>
+    </button>
+    <button data-tab="learn" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h6a3 3 0 0 1 3 3V21a2.4 2.4 0 0 0-2.4-2.4H4Z"/><path d="M20 4.5h-6a3 3 0 0 0-3 3V21a2.4 2.4 0 0 1 2.4-2.4H20Z"/></svg>
+      <span>Learn</span>
+    </button>
+    <button data-tab="profile" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
+      <span>You</span>
+    </button>
+  </nav>
+
+  <!-- ================= SHEETS ================= -->
+  <div class="scrim" id="scrim"></div>
+
+  <!-- log a reading -->
+  <div class="sheet" id="logSheet" role="dialog" aria-modal="true" aria-labelledby="logSheetTitle">
+    <div class="grab"></div>
+    <h3 id="logSheetTitle">Log pH reading</h3>
+    <p class="sub" id="logSheetSub">—</p>
+
+    <div class="field">
+      <label for="logDate">Date</label>
+      <input type="date" id="logDate">
+    </div>
+
+    <div class="readout">
+      <b id="slVal">4.5</b>
+      <div><span class="stat" id="slStat">—</span></div>
+      <div class="hintline" id="slHint">—</div>
+    </div>
+    <input type="range" id="slider" min="35" max="85" step="1" value="45" aria-label="pH value">
+    <div class="ph-ticks"><span>3.5</span><span>4.5</span><span>5.5</span><span>6.5</span><span>7.5</span><span>8.5</span></div>
+
+    <div class="lbl">Cervical mucus</div>
+    <div class="tagrow" data-tags="mucus">
+      <button type="button" class="tag" aria-pressed="false" data-v="Egg-white">Egg-white</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Creamy">Creamy</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Watery">Watery</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Sticky">Sticky</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Dry">Dry</button>
+    </div>
+
+    <div class="lbl">Symptoms</div>
+    <div class="tagrow" data-tags="symptoms">
+      <button type="button" class="tag" aria-pressed="false" data-v="Cramping">Cramping</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Odour">Odour</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Itching">Itching</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Burning">Burning</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Spotting">Spotting</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Bloating">Bloating</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Pain with sex">Pain with sex</button>
+    </div>
+
+    <div class="lbl">Context <span style="text-transform:none;letter-spacing:0;font-weight:600">— things that skew a reading</span></div>
+    <div class="tagrow" data-tags="context">
+      <button type="button" class="tag" aria-pressed="false" data-v="Sex &lt;12h">Sex &lt;12h</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Lubricant">Lubricant</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Antibiotics">Antibiotics</button>
+      <button type="button" class="tag" aria-pressed="false" data-v="Vaginal meds">Vaginal meds</button>
+    </div>
+
+    <button class="btn" id="logSave">Save reading</button>
+    <div class="btn-row2" style="margin-top:9px">
+      <button class="btn ghost" id="logCancel">Cancel</button>
+      <button class="btn ghost" id="logDelete" style="color:var(--danger)">Delete entry</button>
+    </div>
+  </div>
+
+  <!-- period sheet -->
+  <div class="sheet" id="periodSheet" role="dialog" aria-modal="true" aria-labelledby="periodSheetTitle">
+    <div class="grab"></div>
+    <h3 id="periodSheetTitle">Log your period</h3>
+    <p class="sub">The first day of bleeding starts a new cycle and re-bases every prediction.</p>
+    <div class="field">
+      <label for="periodStart">First day of this period</label>
+      <input type="date" id="periodStart">
+    </div>
+    <div class="field">
+      <label for="periodEnd">Last day <span style="font-weight:500;color:var(--ink-3)">(optional — add when it ends)</span></label>
+      <input type="date" id="periodEnd">
+    </div>
+    <button class="btn" id="periodSave">Save period</button>
+    <div class="btn-row2" style="margin-top:9px">
+      <button class="btn ghost" id="periodCancel">Cancel</button>
+      <button class="btn ghost" id="periodDelete" style="color:var(--danger)">Remove</button>
+    </div>
+  </div>
+
+  <!-- settings sheet -->
+  <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
+    <div class="grab"></div>
+    <h3 id="settingsSheetTitle">Cycle settings</h3>
+    <p class="sub">Used until you've logged enough periods for Lumen to calculate your real averages.</p>
+
+    <div class="field">
+      <label for="setName">Name</label>
+      <input type="text" id="setName" maxlength="24" placeholder="Optional">
+    </div>
+
+    <div class="field">
+      <label>Goal</label>
+      <div class="seg" id="setGoal" role="group" aria-label="Tracking goal">
+        <button type="button" data-goal="conceive" aria-pressed="false">Conceiving</button>
+        <button type="button" data-goal="health" aria-pressed="false">Cycle health</button>
+        <button type="button" data-goal="avoid" aria-pressed="false">Avoiding</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Average cycle length</label>
+      <div class="stepper">
+        <button type="button" data-set-btn="cycleLen" data-delta="-1" aria-label="Decrease">−</button>
+        <div class="num"><span id="setCycleLen">28</span><small>DAYS</small></div>
+        <button type="button" data-set-btn="cycleLen" data-delta="1" aria-label="Increase">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Average period length</label>
+      <div class="stepper">
+        <button type="button" data-set-btn="periodLen" data-delta="-1" aria-label="Decrease">−</button>
+        <div class="num"><span id="setPeriodLen">5</span><small>DAYS</small></div>
+        <button type="button" data-set-btn="periodLen" data-delta="1" aria-label="Increase">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Luteal phase length</label>
+      <div class="stepper">
+        <button type="button" data-set-btn="lutealLen" data-delta="-1" aria-label="Decrease">−</button>
+        <div class="num"><span id="setLutealLen">14</span><small>DAYS</small></div>
+        <button type="button" data-set-btn="lutealLen" data-delta="1" aria-label="Increase">+</button>
+      </div>
+      <div class="help">Ovulation to period. Usually 12–14 days and fairly stable. Ovulation is estimated by counting this back from your next expected period.</div>
+    </div>
+
+    <button class="btn" id="settingsSave">Save</button>
+    <button class="btn ghost" id="settingsCancel">Cancel</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

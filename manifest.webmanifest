@@ -1,0 +1,17 @@
+{
+  "name": "Lumen — pH & Fertility Tracker",
+  "short_name": "Lumen",
+  "description": "A private, offline vaginal pH and fertility tracker. Readings are scored against your cycle phase, and your data never leaves your device.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF5F9",
+  "theme_color": "#D63384",
+  "categories": ["health", "lifestyle", "medical"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
