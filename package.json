@@ -1,0 +1,20 @@
+{
+  "name": "lumen-ph-tracker",
+  "version": "1.0.0",
+  "description": "A private, offline-first vaginal pH and fertility tracker. Readings are interpreted against cycle phase; all data stays on the device.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test 'test/**/*.test.js'",
+    "serve": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "health",
+    "menstrual-cycle",
+    "fertility",
+    "ph",
+    "pwa",
+    "offline-first"
+  ]
+}
