@@ -2,7 +2,7 @@
 
 A private, offline-first web app for tracking vaginal pH alongside your menstrual cycle.
 
-**[→ Open the app](https://USERNAME.github.io/lumen-ph-tracker/)**
+**[→ Open the app](https://jason-bourne-512.github.io/lumen-ph-tracker/)**
 
 ---
 
@@ -54,7 +54,7 @@ The export is a plain JSON file that stays wherever you put it.
 No build step, no dependencies. It's static files.
 
 ```bash
-git clone https://github.com/USERNAME/lumen-ph-tracker.git
+git clone https://github.com/jason-bourne-512/lumen-ph-tracker.git
 cd lumen-ph-tracker
 npm run serve          # or: python3 -m http.server 8080
 # open http://localhost:8080
